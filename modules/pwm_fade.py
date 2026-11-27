@@ -160,6 +160,9 @@ class PWMArray:
             for i in range(len(self.pwms)):
                 self.pwms[i].start_fade(0, self._speed(self.pwms[i].current, seconds))
 
+    def is_out(self) -> bool:
+        return sum([pwm.pwm.duty() for pwm in self.pwms]) == 0
+
     def deinit(self):
         for pwm in self.pwms:
             pwm.deinit()

@@ -3,8 +3,10 @@ import logging
 import time
 from machine import Pin, Timer
 
-from bit_matrix import BitMatrix
-
+#from bit_matrix import BitMatrix
+class BitMatrix:
+    def __init__(self, rows: int, cols: int):
+        self.number = 0
 
 class IrNecRx:
 
@@ -93,7 +95,7 @@ if __name__ == "__main__":
     def ir_input(addr, cmd, repeat):
         logging.info(f"ADDRESS: {hex(addr) if addr is not None else "----"}, COMMAND: {hex(cmd) if cmd is not None else "----"}, REPEAT: {repeat}")
 
-    ir = IrNecRx(Pin(2, Pin.IN), ir_input)
+    ir = IrNecRx(Pin(0, Pin.IN), ir_input)
 
     exit = False
     async def nothing():

@@ -102,11 +102,9 @@ class BitMatrix:
             rows.append(" ".join([str(x), "|"] + [str(self._get(x, y)) for y in range(0, self.cols)]))
         return "\n".join(rows)
 
-    def __eq__(self, value: object, /) -> bool:
-        if value is None:
-            return False
+    def __eq__(self, value: object) -> bool:
         if not isinstance(value, BitMatrix):
-            raise TypeError("Value is not a BitMatrix")
+            return NotImplemented
         return (self.rows, self.cols, self.number) == (value.rows, value.cols, value.number)
 
     def to_int(self, invert: bool = False) -> int:

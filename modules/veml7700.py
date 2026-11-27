@@ -111,7 +111,7 @@ interrupt_low = bytearray([0x00, 0x00]) # Clear values
 
 power_save_mode= bytearray([0x00, 0x00]) # clear values
 # Reference data sheet Table 4 for Power Saving Modes
-
+# power_save_mode= bytearray([0x07, 0x00]) # clear values
 
 class VEML7700:
 
@@ -171,7 +171,7 @@ class VEML7700:
 
         self.lux = bytearray(2)
         
-        time.sleep(.04)  # 40ms
+        # time.sleep(.04)  # 40ms
 
         self.i2c.readfrom_mem_into(self.address, als, self.lux)
         self.lux= self.lux[0]+self.lux[1]*256
@@ -181,21 +181,24 @@ class VEML7700:
 
 class LuxDarkness:
 
-    def __init__(self, veml: VEML7700, queue_size: int = 10, threshold: int = 100):
+    # oor - lux value out of range
+    def __init__(self, veml: VEML7700, queue_size: int = 10, threshold: int = 100, oor: int | None = None):
         self.veml = veml
         self.queue = deque((), queue_size)
         self.threshold = threshold
+        self.oor = oor
 
     def read(self) -> (bool, int, int):
         value = self.veml.read_lux()
-        self.queue.append(value)
+        if not self.oor or value < self.oor:
+            self.queue.append(value)
         lst = list(self.queue)
         mean_value = sum(lst)/len(lst)
         return mean_value < self.threshold, int(round(mean_value)), value
 
 
 if __name__ == '__main__':
-    i2c = SoftI2C(scl=Pin(21), sda=Pin(0), freq=10000)
+    i2c = SoftI2C(scl=Pin(1), sda=Pin(0), freq=10000)
     #setup sensor with intergartion time 100 ms and gain 1/8
     veml = VEML7700(address=0x10, i2c=i2c, it=100, gain=1/8)
 
@@ -216,8 +219,8 @@ if __name__ == '__main__':
         lds = LuxDarkness(veml, queue_size=10, threshold=100)
         try:
             while True:
-                is_light, mean_lux, last_lux = lds.read()
-                print(f"Is light: {is_light}, Mean Lux: {mean_lux}, Last Lux: {last_lux}")
+                is_dark, mean_lux, last_lux = lds.read()
+                print(f"Is dark: {is_dark}, Mean Lux: {mean_lux}, Last Lux: {last_lux}, queue: {list(lds.queue)}")
                 time.sleep(1)
         except KeyboardInterrupt:
             pass
