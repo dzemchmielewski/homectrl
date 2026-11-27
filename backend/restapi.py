@@ -224,6 +224,20 @@ class HomeCtrlAPI(Routable):
         else:
             raise HTTPException(status_code=400, detail="device name error")
 
+    @get("/health/live")
+    async def health_live(self):
+        return {"status": "pass"}
+
+    @get("/health/ready")
+    async def health_ready(self):
+        return {
+            "status": "pass",
+            "checks": {
+                "dummy": {
+                    "status": "pass"
+                }
+            }
+        }
 
     # @get("/pressure")
     # async def get_presence(self):
@@ -324,6 +338,8 @@ if __name__ == "__main__":
     #     bind_to = '192.168.0.24'
     # else:
     #     bind_to = 'localhost'
-    bind_to = 'status.home'
+
+    #    bind_to = 'status.home'
+    bind_to = '0.0.0.0'
 
     uvicorn.run("__main__:app", host=bind_to, port=8000, workers=1, log_config=UVICORN_LOG_CONFIG)

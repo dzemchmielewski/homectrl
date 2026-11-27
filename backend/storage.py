@@ -270,8 +270,8 @@ class Electricity(HomeCtrlBaseModel):
     voltage = DecimalField(decimal_places=2)
     current = DecimalField(decimal_places=3)
     active_power = DecimalField(decimal_places=2)
-    active_energy = IntegerField()
-    power_factor = DecimalField(decimal_places=3)
+    active_energy = IntegerField(null=True)
+    power_factor = DecimalField(decimal_places=3, null=True)
 
     def equals(self, other: Self) -> bool:
         return (other and type(other) is type(self)
@@ -374,6 +374,9 @@ def subclasses(cls):
 
 def device_entities() -> list[HomeCtrlBaseModel]:
     return subclasses(HomeCtrlBaseModel)
+
+def value_entities() -> list[HomeCtrlValueBaseModel]:
+    return subclasses(HomeCtrlValueBaseModel)
 
 
 def entities() -> list[BaseModel]:
