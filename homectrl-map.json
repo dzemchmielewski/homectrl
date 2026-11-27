@@ -54,6 +54,12 @@
       "debug": false,
       "webrepl_password": "${webrepl_password}"
     },
+    "kklamp": {
+      "host": "192.168.0.160",
+      "port": 8123,
+      "debug": false,
+      "webrepl_password": "${webrepl_password}"
+    },
     "battery": {
       "host": "192.168.0.128",
       "port": 8123,
@@ -110,6 +116,12 @@
     },
     "coffee-ap": {
       "host": "192.168.4.1",
+      "port": 8123,
+      "debug": false,
+      "webrepl_password": "${webrepl_password}"
+    },
+    "hall": {
+      "host": "192.168.0.137",
       "port": 8123,
       "debug": false,
       "webrepl_password": "${webrepl_password}"

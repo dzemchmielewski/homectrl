@@ -113,7 +113,7 @@ class HomeCtrl(Common):
         from backend import storage
         from backend.tools import json_serial
 
-        for c in storage.entities():
+        for c in storage.value_entities():
             t = c.get_last()
             if t is not None:
                 logger.info("{} \t-> {}".format(type(t).__name__, json_serial(t.__dict__['__data__'])))

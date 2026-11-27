@@ -44,11 +44,13 @@ elif system == "restapi":
     from backend.restapi import app, UVICORN_LOG_CONFIG
 
     if socket.gethostname() == 'pi':
-        bind_to = 'status.home'
+        # bind_to = 'status.home'
+        bind_to = '0.0.0.0'
     else:
         bind_to = 'localhost'
 
-    uvicorn.run("backend.restapi:app", host=bind_to, port=8000, workers=1, log_config=UVICORN_LOG_CONFIG)
+    uvicorn.run("backend.restapi:app", host=bind_to, port=8000, workers=1, log_config=UVICORN_LOG_CONFIG,
+        ws="websockets", ws_ping_interval=30.0, ws_ping_timeout=10.0)
 
 elif system == "charts":
     from backend.charts import ChartsGenerator

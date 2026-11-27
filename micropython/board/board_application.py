@@ -145,6 +145,7 @@ class BoardApplication(shared.Named, shared.Exitable):
             self.mqtt_custom_config = {}
 
         self.control = {}
+        self.control_event = asyncio.Event()
         self.capabilities = {'controls': []}
 
     def info(self):
@@ -201,6 +202,7 @@ class BoardApplication(shared.Named, shared.Exitable):
                     controls = json.loads(themessage)
                     for key, value in self.validate_controls(self.capabilities, controls).items():
                         self.control[key] = value
+                    self.control_event.set()
                     await self.publish(self.topic_state, self.control, True)
                 except Exception as e:
                     await self.publish(self.topic_live,
