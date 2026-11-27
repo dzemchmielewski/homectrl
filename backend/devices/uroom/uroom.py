@@ -16,7 +16,7 @@ from gpiozero import Button
 
 from backend.modules.i2c import I2C
 from backend.modules.mcp23017 import MCP23017, Config, Values
-from backend.devices.attic.pi_application import PiApplication, Facility
+from backend.devices.appcore.app import PiApplication, Facility
 
 logger = logging.getLogger("uroom")
 

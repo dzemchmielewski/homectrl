@@ -7,7 +7,7 @@ import time
 
 from gpiozero import Button, DigitalOutputDevice, DigitalInputDevice
 
-from backend.devices.attic.pi_application import PiApplication, Facility
+from backend.devices.appcore.app import PiApplication, Facility
 from backend.modules.bmp_aht import BMP_AHT
 
 logger = logging.getLogger("attic")

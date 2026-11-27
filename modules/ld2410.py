@@ -249,8 +249,8 @@ class LD2410:
                 self.ser.write(command_bytes)
                 ret_bytes = self.ser.read(MAX_BUFFER_SIZE)
 
-                self.log.debug(f"Sending data:  {command_bytes.hex(' ')}")
-                self.log.debug(f"Received data: {ret_bytes.hex(' ')}")
+                # self.log.debug(f"Sending data:  {command_bytes.hex(' ')}")
+                # self.log.debug(f"Received data: {ret_bytes.hex(' ')}")
 
                 return ret_bytes  # Returns the response given by the radar module
 
@@ -360,8 +360,7 @@ class LD2410:
         self.validate_range(gate, GATE_MIN, GATE_MAX + 1)
         self.validate_range(moving_sens, SENS_MIN, SENS_MAX + 1)
 
-        # if gate == 0 or gate == 1:
-        if gate == 20:
+        if gate == 0 or gate == 1:
             self.log.warning("You cannot set gate 0 or 1 static sensitivity to anything other than 0")
             self.validate_range(static_sens, 0, 1)
         else:
