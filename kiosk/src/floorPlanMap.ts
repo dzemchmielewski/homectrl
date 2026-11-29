@@ -40,5 +40,5 @@ export const LIGHT_POINTS: FloorMapPoint[] = [
 ];
 
 export const AIR_COND_POINTS: FloorMapPoint[] = [
-  { id: 'hall', name: 'hall', x: 512, y: 250 },
+  { id: 'hall', name: 'hall', x: 350, y: 300 },
 ];
