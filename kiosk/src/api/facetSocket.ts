@@ -9,15 +9,20 @@ export interface FacetHandlers<T> {
   onEntries: (entries: T[]) => void;
 }
 
-/** Accepts {status,result:[...]}, a bare array, or a single entry object. */
+/**
+ * Accepts {status,result:[...]}, a bare array, or a single entry object. Nested arrays
+ * (e.g. result: [[...]]) are flattened. Returns [] for a well-formed list with no matching
+ * entries, null when the payload is not a list and nothing matched.
+ */
 export function parseEntries<T>(raw: unknown, guard: (x: unknown) => x is T): T[] | null {
   try {
     const data: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    const isList = Array.isArray(data) || Array.isArray((data as { result?: unknown })?.result);
     const list = Array.isArray(data) ? data
       : Array.isArray((data as { result?: unknown })?.result) ? (data as { result: unknown[] }).result
       : [data];
-    const entries = list.filter(guard);
-    return entries.length ? entries : null;
+    const entries = list.flat(2).filter(guard);
+    return entries.length || isList ? entries : null;
   } catch {
     return null;
   }
@@ -27,13 +32,15 @@ export function parseEntries<T>(raw: unknown, guard: (x: unknown) => x is T): T[
  * Self-healing WebSocket for one backend facet (light, temperature, ...):
  * exponential backoff + jitter, plus an optional health probe that drops a half-open
  * connection. The probe hits a shared REST endpoint, so only one socket needs it.
- * Returns a disposer.
+ * `allowEmpty`: also deliver an empty list (needed for snapshot feeds such as the calendar,
+ * where "no events" is a valid state). Returns a disposer.
  */
 export function connectFacet<T>(
   url: string,
   guard: (x: unknown) => x is T,
   h: FacetHandlers<T>,
   healthCheck = true,
+  allowEmpty = false,
 ): () => void {
   let ws: WebSocket | null = null;
   let reconnectTimer: number | undefined;
@@ -81,7 +88,7 @@ export function connectFacet<T>(
     };
     sock.onmessage = (e) => {
       const entries = parseEntries(e.data, guard);
-      if (entries) h.onEntries(entries);
+      if (entries && (entries.length > 0 || allowEmpty)) h.onEntries(entries);
     };
     sock.onerror = scheduleReconnect;
     sock.onclose = scheduleReconnect;

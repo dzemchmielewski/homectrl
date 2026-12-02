@@ -11,3 +11,7 @@ Vite + React + TypeScript. Fixed 1024×600 canvas, dark theme, live light states
 Kiosk: `chromium --kiosk --noerrdialogs --disable-infobars http://localhost:8080`
 
 Map backend light names to plan positions in `src/lightMap.ts`.
+
+Views: the buttons in the right panel switch the main panel (`src/views.ts`). "Home plan" shows the
+floor plan; "Calendar" shows today + the next 6 days from `/ws/calendar` (each message is treated as
+the full current event list; multi-day events appear on every day they span).
