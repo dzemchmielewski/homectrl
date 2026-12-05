@@ -10,7 +10,7 @@ from toolbox.pinio import PinIO
 from configuration import Configuration
 from machine import Pin, SoftI2C
 # from ac_voltage import ACVoltage
-from veml7700 import LuxDarkness, VEML7700
+# from veml7700 import LuxDarkness, VEML7700
 
 logging.basicConfig(level=logging.INFO)
 for handler in logging.getLogger().handlers:
@@ -26,6 +26,11 @@ class Relay(Facility):
         self.value = 0
         self.endpoint.off()
 
+HOURS_RELAY_ALLOWED = {
+    (6, 22): True,
+    (23,23): False,
+    (0, 5): False,
+}
 
 class OutletApplication(BoardApplication):
     def __init__(self):
@@ -36,10 +41,13 @@ class OutletApplication(BoardApplication):
                             SegmentLCD8(SR74HC595_Sync(8*4, 7, 8, 9), segments=4))
         # self.energy = Facility("energy", ACVoltage(SoftI2C(scl=Pin(1), sda=Pin(2)), 3, 0), None)
 
-        lux = LuxDarkness(
-            VEML7700(address=0x10, it=100, gain=1/8, i2c=SoftI2C(scl=Pin(21), sda=Pin(0), freq=10000)),
-            queue_size=10, threshold=100)
-        self.lux = Facility("lux", lux, (None, None, None))
+        # lux = LuxDarkness(
+        #     VEML7700(address=0x10, it=100, gain=1/8, i2c=SoftI2C(scl=Pin(21), sda=Pin(0), freq=10000)),
+        #     queue_size=10, threshold=100)
+        # self.lux = Facility("lux", lux, (None, None, None))
+
+        self.mqtt_subscriptions["homectrl/onair/darkness/outside"] = self.darkness_message
+        self.darkness = Facility("darkness", register_access=False)
 
         self.switch = Facility("switch", PinIO(10, pull=Pin.PULL_DOWN), 0, register_access=False)
         self.touch = Facility("touch", PinIO(20, pull=Pin.PULL_DOWN), 0, register_access=False)
@@ -49,19 +57,31 @@ class OutletApplication(BoardApplication):
     def read(self, to_json = True):
         result = (self.lcd.to_dict()
                   #| self.energy.to_dict()
-                  | self.lux.to_dict()
+                  #| self.lux.to_dict()
                   | self.switch.to_dict()
                   | self.relay.to_dict()
+                  | self.darkness.to_dict()
                   )
         return json.dumps(result) if to_json else result
 
     def mqttdata(self):
         return {
-            'darkness': self.lux.value[0],
-            'lux': self.lux.value[1],
+            # 'lux': self.lux.value[1],
             'relay': self.relay.value,
             'light': self.relay.value,
         }
+
+    def darkness_message(self, topic, message, retained):
+        self.log.info(f"Darkness message received: topic='{topic}', message='{message}', retained={retained}")
+        self.darkness.value = bool(json.loads(message)['value'])
+
+    @staticmethod
+    def is_relay_allowed():
+        hour = time.localtime()[3]
+        for (start, end), value in HOURS_RELAY_ALLOWED.items():
+            if start <= hour <= end:
+                return value
+        return False
 
     async def lcd_task(self):
         try:
@@ -82,14 +102,14 @@ class OutletApplication(BoardApplication):
     #         self.energy.value = (self.energy.endpoint.read() / 100) * 230
     #         await asyncio.sleep_ms(200)
 
-    async def lux_task(self):
-        while not self.exit:
-            current_darkness, _, _ = self.lux.value
-            reading = self.lux.endpoint.read()
-            if current_darkness != reading[0]:
-                self.log.info(f"Darkness changed: {self.lux.value}")
-            self.lux.value = reading
-            await asyncio.sleep(5)
+    # async def lux_task(self):
+    #     while not self.exit:
+    #         current_darkness, _, _ = self.lux.value
+    #         reading = self.lux.endpoint.read()
+    #         if current_darkness != reading[0]:
+    #             self.log.info(f"Darkness changed: {self.lux.value}")
+    #         self.lux.value = reading
+    #         await asyncio.sleep(5)
 
     # async def lux_task(self):
     #     while not self.exit:
@@ -125,14 +145,14 @@ class OutletApplication(BoardApplication):
             if self.switch.value == 1:  # switch is ON
                 if self.relay.value == 0:  # relay is OFF
 
-                    if self.lux.value[0]:  # is dark
+                    if self.darkness.value and self.is_relay_allowed():  # is dark AND relay allowed
                         self.log.info(f"Relay ON")
                         self.relay.on()
                         self.lcd.value = 'on'
                         publish = True
 
                 else:  # relay is ON
-                    if not self.lux.value[0]:  # is not dark
+                    if not self.darkness.value or not self.is_relay_allowed():  # is not dark OR relay not allowed
                         self.log.info(f"Relay OFF")
                         self.relay.off()
                         self.lcd.value = 'off'
@@ -166,7 +186,7 @@ class OutletApplication(BoardApplication):
         await super().start()
         # self.energy.task = asyncio.create_task(self.energy_task())
         self.lcd.task = asyncio.create_task(self.lcd_task())
-        self.lux.task = asyncio.create_task(self.lux_task())
+        # self.lux.task = asyncio.create_task(self.lux_task())
         self.switch.task = asyncio.create_task(self.switch_task())
         self.touch.task = asyncio.create_task(self.touch_task())
         self.relay.task = asyncio.create_task(self.relay_task())
@@ -176,7 +196,7 @@ class OutletApplication(BoardApplication):
         # self.energy.task.cancel()
         self.lcd.task.cancel()
         self.lcd.endpoint.clear()
-        self.lux.task.cancel()
+        # self.lux.task.cancel()
         self.switch.task.cancel()
         self.touch.task.cancel()
         self.relay.task.cancel()
