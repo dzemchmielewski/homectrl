@@ -6,8 +6,8 @@ import threading
 import time
 import logging
 
-from backend.devices.attic.pi_web_socket import PiWebSocket
-from configuration import Configuration, Topic
+from backend.devices.appcore.websocket import PiWebSocket
+from configuration import Topic
 from backend.tools import MQTTClient, json_serial
 
 time_str_s = lambda s: datetime.datetime.fromtimestamp(int(s)).strftime('%Y-%m-%d %H:%M:%S')

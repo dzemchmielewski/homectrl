@@ -75,6 +75,7 @@ class Topic:
             # There are some more dynamic facets here, like light, presence, live, etc...
             activity = "activity"
             meteo = "meteo"
+            calendar = "calendar"
 
             def __str__(self):
                 return self.name

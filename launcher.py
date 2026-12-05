@@ -70,9 +70,9 @@ elif system == "devel":
     # put your devel code here
     # that will run with proper python environment
 
-    from backend.services.meteocmp import MeteoCmp
-    service = MeteoCmp()
-    asyncio.run(service.meteocmp())
+    # from backend.services.meteocmp import MeteoCmp
+    # service = MeteoCmp()
+    # asyncio.run(service.meteocmp())
 
     # import json
     # logger = logging.getLogger("onair.meteofcst")
@@ -88,6 +88,12 @@ elif system == "devel":
     # from backend.services.holidays import Holidays
     # service = Holidays()
     # asyncio.run(service.dojob())
+
+    logger = logging.getLogger("onair.calendar")
+    logger.setLevel(logging.DEBUG)
+    from backend.services.calendar.googlecalendar import GoogleCalendar
+    service = GoogleCalendar()
+    asyncio.run(service.events())
 
 elif system == "devel-mqtt":
     logger = logging.getLogger("devel.getmqtt")

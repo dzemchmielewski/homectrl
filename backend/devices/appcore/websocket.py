@@ -1,7 +1,7 @@
 import asyncio
 import logging
 import websockets
-from websockets import ConnectionClosedError, WebSocketException
+from websockets import WebSocketException
 
 
 class PiWebSocket:

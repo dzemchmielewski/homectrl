@@ -183,6 +183,10 @@ class HomeCtrlAPI(Routable):
     async def activity(self, ws: WebSocket):
         await self.ws_facet(ws, "activity")
 
+    @websocket("/ws/calendar")
+    async def calendar(self, ws: WebSocket):
+        await self.ws_facet(ws, "calendar")
+
     # @get("/chart/{period}/{facet}/{device}")
     # async def get_basic_chart(self, period: str, facet: str, device: str):
     #     cache = Chart.get_last(facet[0].upper() + facet[1:], ChartPeriod.from_str(period), device)
@@ -286,6 +290,8 @@ origins = [
     "http://status.home:3000",
     "http://status.home:80",
     "http://status.home",
+    "http://kiosk.home:80",
+    "http://kiosk.home",
 ]
 app.add_middleware(
     CORSMiddleware, # type: ignore[arg-type]

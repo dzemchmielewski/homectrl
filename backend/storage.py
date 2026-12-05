@@ -168,6 +168,9 @@ class Voltage(HomeCtrlValueBaseModel):
 class Moisture(HomeCtrlValueBaseModel):
     value = IntegerField()
 
+class Energy(HomeCtrlValueBaseModel):
+    value = IntegerField()
+
 class Lux(HomeCtrlValueBaseModel):
     value = IntegerField()
 

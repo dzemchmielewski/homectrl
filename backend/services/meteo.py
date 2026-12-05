@@ -91,9 +91,9 @@ class Meteo(OnAirService):
         every_ten_min_trigger = CronTrigger.from_crontab("*/10 * * * *")  # every 10 minutes
         every_hour_trigger = CronTrigger.from_crontab("4 * * * *")  # every hour at minute 4
 
-        scheduler.add_job(self.current, every_five_min_trigger)
-        scheduler.add_job(self.past, every_hour_trigger)
-        scheduler.add_job(self.forecast, every_ten_min_trigger)
+        scheduler.add_job(self.current, every_five_min_trigger, misfire_grace_time=60)
+        scheduler.add_job(self.past, every_hour_trigger, misfire_grace_time=60)
+        scheduler.add_job(self.forecast, every_ten_min_trigger, misfire_grace_time=60)
 
         # run once at startup:
         scheduler.add_job(self.current)
