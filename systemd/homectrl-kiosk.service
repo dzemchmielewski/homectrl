@@ -1,0 +1,20 @@
+[Unit]
+Description=DZEM HomeCtrl Kiosk Service
+After=homectrl-restapi.service
+Wants=homectrl-restapi.service
+
+[Service]
+Type=simple
+User=dzem
+WorkingDirectory=/home/dzem/HOMECTRL/kiosk/
+ExecStartPre=/bin/sh -c 'until getent hosts api.home; do sleep 1; done'
+ExecStart=/bin/bash /home/dzem/HOMECTRL/kiosk/build_and_serve.sh
+KillSignal=SIGINT
+Restart=always
+RestartSec=5
+StandardOutput=append:/home/dzem/HOMECTRL/logs/kiosk.log
+StandardError=append:/home/dzem/HOMECTRL/logs/kiosk.log
+
+
+[Install]
+WantedBy=multi-user.target
