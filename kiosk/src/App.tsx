@@ -29,6 +29,10 @@ export default function App() {
   // New view: add it to VIEWS (views.ts) and render its main + panel content below.
   return (
     <main className="kiosk">
+      <StatusPanel status={active.status} updatedAt={active.updatedAt} active={view} onSelect={setView}>
+        {view === 'plan' && <LightsSummary lights={lights} />}
+        {view === 'calendar' && <TodayEvents events={events} now={now} known={calendar.events !== null} />}
+      </StatusPanel>
       {view === 'plan' && (
         <FloorPlan
           lights={lights}
@@ -39,10 +43,6 @@ export default function App() {
         />
       )}
       {view === 'calendar' && <CalendarView events={events} now={now} stale={calendar.status !== 'open'} />}
-      <StatusPanel status={active.status} updatedAt={active.updatedAt} active={view} onSelect={setView}>
-        {view === 'plan' && <LightsSummary lights={lights} />}
-        {view === 'calendar' && <TodayEvents events={events} now={now} known={calendar.events !== null} />}
-      </StatusPanel>
     </main>
   );
 }

@@ -19,8 +19,8 @@ export function TodayEvents({ events, now, known }: Props) {
         : `${entries.length} events`;
   return (
     <>
-      <h1>{heading}</h1>
-      <div className="sub">{now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+      <h1 style={{'color': '#28a11c'}}>{now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</h1>
+      <div className="sub">{heading}</div>
       <ul className="events">
         {entries.map(({ event, timeLabel }) => {
           const state = event.end <= now ? ' past' : event.start <= now ? ' now' : '';

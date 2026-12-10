@@ -90,8 +90,22 @@ export function eventsOnDay(events: ParsedEvent[], dayDate: Date): DayEntry[] {
     .map((event) => ({ event, timeLabel: timeLabel(event, day) }));
 }
 
+const calendarColorMap = {
+  'DZEMOWO': `rgb(255,0,50)`,
+  'samolej@gmail.com': `hsl(45, 65%, 65%)`,
+  'filip.chmielewski.007@gmail.com': `hsl(90, 65%, 65%)`,
+  'Astrokalendarz': `hsl(135, 65%, 65%)`,
+  'Familijne': `hsl(180, 65%, 65%)`,
+  'dzemchmielewski@gmail.com': `hsl(225, 65%, 65%)`,
+  '--skip--': `hsl(270, 65%, 65%)`,
+  'jacek.chmielewski.07@gmail.com': `hsl(315, 65%, 65%)`,
+}
+
 /** Stable accent color per calendar name. */
 export function calendarColor(name: string): string {
+  if (calendarColorMap.hasOwnProperty(name)) {
+    return calendarColorMap[name as keyof typeof calendarColorMap];
+  }
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360;
   return `hsl(${h} 65% 62%)`;

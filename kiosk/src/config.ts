@@ -11,7 +11,7 @@ export const WS_CALENDAR_URL: string =
     `${BACKEND_URL.replace(/^http/, 'ws')}/ws/calendar`;
 
 /** Calendar view: today plus the following days (7 = today + next 6). */
-export const CALENDAR_DAYS = 7;
+export const CALENDAR_DAYS = 6;
 
 export const WS_AIRCONDITION_URL: {[id: string] : string} = {
     "temperature": `${BACKEND_URL.replace(/^http/, 'ws')}/ws/temperature`,
